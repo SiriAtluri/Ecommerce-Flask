@@ -1,4 +1,5 @@
 from flask import Flask,request,url_for,jsonify,session,make_response,redirect
+from werkzeug.middleware.proxy_fix import ProxyFix
 from flask_cors import CORS
 from flask_session import Session
 from werkzeug.utils import  secure_filename
@@ -25,13 +26,18 @@ os.makedirs(static_path,exist_ok=True)
 allowed_extensions={'jpg','jpeg','png','webp','gif'}
 mydb=connection.MySQLConnection(user='root',host='localhost',db='ecommerce037',password='admin@123')
 app=Flask(__name__)
+app =Flask(__name__)
+app.wsgi_app = ProxyFix(
+    app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1
+)
 app.secret_key='code@123'
 CORS(app,supports_credentials=True,origins=['http://localhost:5173'])
+app.config['PREFFERED_URL_SCHEME']='HTTPS'
 app.config['SESSION_TYPE'] = 'filesystem'
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=1)
 app.config["SESSION_COOKIE_HTTPONLY"] = True  # preveents XSS access via JS
-app.config["SESSION_COOKIE_SAMESITE"] = 'Lax' # "None" +SECURE=True if on different domanins/HTTPS
-app.config["SESSION_COOKIE_SECURE"] = False    # set to True in production (HTTPS)
+app.config["SESSION_COOKIE_SAMESITE"] = "NONE" # "None" +SECURE=True if on different domanins/HTTPS #'lax
+app.config["SESSION_COOKIE_SECURE"] = True    # set to True in production (HTTPS) #FALSE
 app.config['UPLOAD_FLODER']=static_path
 Session(app)
 bcrypt=Bcrypt(app)
